@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0a2115" />
   <title>LIGHT WARS JUNGLE — Multiplayer AR Laser Tag</title>
-  <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --cyan: #00f3ff;
@@ -32,7 +34,7 @@
       height: 100%;
       overflow: hidden;
       background: #0a2115;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-family: 'Rajdhani', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       color: #e9fff1;
       touch-action: none;
     }
@@ -84,6 +86,63 @@
       opacity: 1;
       transition: opacity 0.04s ease-in;
     }
+
+    /* ===== Premium look ===== */
+    .sci-card {
+      background: linear-gradient(160deg, rgba(8, 26, 16, 0.88), rgba(4, 14, 9, 0.92));
+      border: 1px solid rgba(57, 255, 136, 0.5);
+      box-shadow: 0 0 0 1px rgba(57,255,136,0.08), 0 20px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+    }
+    .game-title {
+      font-family: 'Orbitron', 'Rajdhani', sans-serif;
+      letter-spacing: 0.06em;
+      background: linear-gradient(120deg, #39ff88, #00f3ff, #ffd500);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 28px rgba(57, 255, 136, 0.35);
+      animation: titleGlow 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 6px rgba(57,255,136,0.35)); }
+      to   { filter: drop-shadow(0 0 18px rgba(0,243,255,0.5)); }
+    }
+    .badge {
+      font-family: 'Orbitron', 'Rajdhani', sans-serif;
+      letter-spacing: 0.18em;
+      background: linear-gradient(90deg, rgba(57,255,136,0.18), rgba(0,243,255,0.18));
+      border: 1px solid rgba(57, 255, 136, 0.4);
+    }
+    .cyber-btn, .mini-btn {
+      font-family: 'Orbitron', 'Rajdhani', sans-serif;
+      letter-spacing: 0.08em;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .cyber-btn:hover, .mini-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+    }
+    .cyber-btn:active, .mini-btn:active { transform: translateY(1px) scale(0.985); }
+    .btn-arena { box-shadow: 0 0 24px rgba(57, 255, 136, 0.25); }
+    .btn-arena:hover { box-shadow: 0 0 34px rgba(57, 255, 136, 0.45); }
+    .hud-panel {
+      background: linear-gradient(180deg, rgba(7,24,15,0.78), rgba(4,14,9,0.62));
+      border: 1px solid rgba(57, 255, 136, 0.35);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    #score-value { font-family: 'Orbitron', 'Rajdhani', sans-serif; }
+    #scene-vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9;
+      background: radial-gradient(circle at center, transparent 55%, rgba(0, 12, 6, 0.55) 100%);
+      mix-blend-mode: multiply;
+    }
+    #voice-btn.active { color: #39ff88; text-shadow: 0 0 10px #39ff88; }
+    /* ===== end premium ===== */
 
     /* Top HUD */
     #top-hud {
@@ -753,6 +812,7 @@
 
   <div id="hud-root">
     <div id="damage-vignette"></div>
+    <div id="scene-vignette"></div>
     <div id="nameplates-layer"></div>
 
     <div id="threat-left" class="threat-edge threat-left"></div>
@@ -780,6 +840,7 @@
       </div>
 
       <div class="hud-actions">
+        <button id="voice-btn" class="icon-btn" title="Voice Chat (Mic)">🎤</button>
         <button id="mute-btn" class="icon-btn" title="Mute / Unmute">🔊</button>
         <button id="exit-btn" class="icon-btn" title="Exit Match">✕</button>
       </div>
@@ -824,13 +885,22 @@
         <div class="badge">MULTIPLAYER JUNGLE LASER TAG</div>
         <h1 class="game-title">LIGHT WARS JUNGLE</h1>
         <p class="subtitle">
-          Share a Room Code so friends can join together! Shoot enemies using <b>Camera AR</b> for <b>2X Bonus Points (+400 / +600)</b>!
+          Play with all players in the <b>Global Room</b>, or <b>Create a Custom Room</b> and share the link with friends! Shoot enemies using <b>Camera AR</b> for <b>2X Bonus Points (+400 / +600)</b>!
         </p>
 
         <div class="mp-box">
           <div class="mp-row">
             <input id="input-name" class="mp-input" maxlength="12" placeholder="Your Name" />
             <button id="btn-create-room" class="mini-btn gold">CREATE ROOM</button>
+          </div>
+          <div class="mp-row">
+            <button id="btn-global-room" class="mini-btn gold" style="flex:1; padding:10px 12px;">PLAY GLOBAL ROOM (ALL PLAYERS)</button>
+          </div>
+          <div class="mp-row">
+            <button id="btn-voice-toggle" class="mini-btn" style="flex:1; padding:10px 12px;">🎤 VOICE CHAT: OFF</button>
+          </div>
+          <div class="mp-row" style="justify-content:center;">
+            <span style="font-size:11px; opacity:0.75;">Voice works in Global and Custom rooms. Allow mic when asked.</span>
           </div>
           <div class="mp-row">
             <input id="input-room" class="mp-input code" maxlength="8" placeholder="ROOM CODE" />
@@ -897,7 +967,12 @@
       constructor() {
         this.ctx = null;
         this.masterGain = null;
+        this.ambienceGain = null;
         this.noiseBuffer = null;
+        this.brownNoiseBuffer = null;
+        this.ambienceStarted = false;
+        this.birdTimer = null;
+        this.cricketTimer = null;
         this.muted = false;
       }
 
@@ -907,43 +982,434 @@
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
           this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = this.muted ? 0 : 0.7;
-          this.masterGain.connect(this.ctx.destination);
+          this.masterGain.gain.value = this.muted ? 0 : 0.85;
+          // Compressor keeps the heavy laser blast loud without harsh clipping
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -10;
+          comp.knee.value = 18;
+          comp.ratio.value = 8;
+          comp.attack.value = 0.002;
+          comp.release.value = 0.22;
+          this.masterGain.connect(comp);
+          comp.connect(this.ctx.destination);
           const len = this.ctx.sampleRate * 1.1;
           this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
           const data = this.noiseBuffer.getChannelData(0);
           for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+          // 4-second looping brown/pink-ish noise buffer for soft jungle wind & leaves
+          const bLen = this.ctx.sampleRate * 4;
+          this.brownNoiseBuffer = this.ctx.createBuffer(1, bLen, this.ctx.sampleRate);
+          const bData = this.brownNoiseBuffer.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bLen; i++) {
+            const white = Math.random() * 2 - 1;
+            last = (last + 0.025 * white) / 1.025;
+            bData[i] = last * 3.0;
+          }
+          // Smooth loop seam
+          const fade = Math.min(2048, Math.floor(bLen * 0.05));
+          for (let i = 0; i < fade; i++) {
+            const t = i / fade;
+            bData[i] = bData[i] * t + bData[bLen - fade + i] * (1 - t);
+          }
+
+          this.ambienceGain = this.ctx.createGain();
+          this.ambienceGain.gain.value = 0.52;
+          this.ambienceGain.connect(this.masterGain);
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        if (!this.ambienceStarted) this.startNatureAmbience();
+      }
+
+      setAmbienceLevel(level) {
+        if (this.ambienceGain && this.ctx) {
+          this.ambienceGain.gain.setTargetAtTime(level, this.ctx.currentTime, 0.35);
+        }
+      }
+
+      startNatureAmbience() {
+        if (!this.ctx || !this.brownNoiseBuffer || !this.ambienceGain || this.ambienceStarted) return;
+        this.ambienceStarted = true;
+        const ctx = this.ctx;
+
+        // 1) Continuous gentle jungle breeze through canopy
+        const wind = ctx.createBufferSource();
+        wind.buffer = this.brownNoiseBuffer;
+        wind.loop = true;
+
+        const windFilter = ctx.createBiquadFilter();
+        windFilter.type = 'bandpass';
+        windFilter.frequency.value = 380;
+        windFilter.Q.value = 0.65;
+
+        const windLfo = ctx.createOscillator();
+        windLfo.type = 'sine';
+        windLfo.frequency.value = 0.11;
+        const windLfoGain = ctx.createGain();
+        windLfoGain.gain.value = 180;
+        windLfo.connect(windLfoGain);
+        windLfoGain.connect(windFilter.frequency);
+        windLfo.start();
+
+        const windGain = ctx.createGain();
+        windGain.gain.value = 0.24;
+
+        const windVolLfo = ctx.createOscillator();
+        windVolLfo.type = 'sine';
+        windVolLfo.frequency.value = 0.08;
+        const windVolLfoGain = ctx.createGain();
+        windVolLfoGain.gain.value = 0.1;
+        windVolLfo.connect(windVolLfoGain);
+        windVolLfoGain.connect(windGain.gain);
+        windVolLfo.start();
+
+        wind.connect(windFilter);
+        windFilter.connect(windGain);
+        windGain.connect(this.ambienceGain);
+        wind.start();
+
+        // 2) Soft distant foliage rustle bed
+        const rustle = ctx.createBufferSource();
+        rustle.buffer = this.noiseBuffer;
+        rustle.loop = true;
+        const rustleFilter = ctx.createBiquadFilter();
+        rustleFilter.type = 'bandpass';
+        rustleFilter.frequency.value = 2600;
+        rustleFilter.Q.value = 0.9;
+        const rustleGain = ctx.createGain();
+        rustleGain.gain.value = 0.018;
+        const rustleLfo = ctx.createOscillator();
+        rustleLfo.type = 'sine';
+        rustleLfo.frequency.value = 0.17;
+        const rustleLfoGain = ctx.createGain();
+        rustleLfoGain.gain.value = 0.014;
+        rustleLfo.connect(rustleLfoGain);
+        rustleLfoGain.connect(rustleGain.gain);
+        rustleLfo.start();
+        rustle.connect(rustleFilter);
+        rustleFilter.connect(rustleGain);
+        rustleGain.connect(this.ambienceGain);
+        rustle.start();
+
+        // 3) Periodic tropical bird calls
+        const scheduleBird = () => {
+          const delayMs = 2400 + Math.random() * 4800;
+          this.birdTimer = setTimeout(() => {
+            if (!this.muted && this.ctx && this.ctx.state === 'running') {
+              this.playBirdChirp();
+            }
+            scheduleBird();
+          }, delayMs);
+        };
+        setTimeout(() => { if (!this.muted && this.ctx && this.ctx.state === 'running') this.playBirdChirp(); }, 900);
+        scheduleBird();
+
+        // 4) Periodic distant jungle crickets
+        const scheduleCricket = () => {
+          const delayMs = 1500 + Math.random() * 3200;
+          this.cricketTimer = setTimeout(() => {
+            if (!this.muted && this.ctx && this.ctx.state === 'running') {
+              this.playCricketChirp();
+            }
+            scheduleCricket();
+          }, delayMs);
+        };
+        setTimeout(() => { if (!this.muted && this.ctx && this.ctx.state === 'running') this.playCricketChirp(); }, 1800);
+        scheduleCricket();
+      }
+
+      playBirdChirp() {
+        if (!this.ctx || !this.ambienceGain || this.muted) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const species = Math.floor(Math.random() * 3);
+        const notes = species === 0
+          ? [0, 0.14]
+          : (species === 1 ? [0, 0.11, 0.24] : [0]);
+
+        const baseFreq = species === 0
+          ? 2100 + Math.random() * 700
+          : (species === 1 ? 2600 + Math.random() * 900 : 1550 + Math.random() * 450);
+
+        const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        if (panner) {
+          panner.pan.value = (Math.random() * 2 - 1) * 0.75;
+          panner.connect(this.ambienceGain);
+        }
+        const dest = panner || this.ambienceGain;
+
+        notes.forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = species === 2 ? 'triangle' : 'sine';
+          const t = now + offset;
+          const dur = species === 2 ? 0.34 : 0.095 + Math.random() * 0.05;
+          const fStart = baseFreq * (idx === 1 ? 1.18 : 1.0);
+          const fEnd = species === 2
+            ? fStart * 0.72
+            : (idx % 2 === 0 ? fStart * 1.24 : fStart * 0.86);
+
+          osc.frequency.setValueAtTime(fStart, t);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(400, fEnd), t + dur);
+
+          const peak = 0.045 + Math.random() * 0.04;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(peak, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        });
+      }
+
+      playCricketChirp() {
+        if (!this.ctx || !this.ambienceGain || this.muted) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const pulses = 3 + Math.floor(Math.random() * 4);
+        const carrierFreq = 4050 + Math.random() * 650;
+
+        const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        if (panner) {
+          panner.pan.value = (Math.random() * 2 - 1) * 0.85;
+          panner.connect(this.ambienceGain);
+        }
+        const dest = panner || this.ambienceGain;
+
+        for (let i = 0; i < pulses; i++) {
+          const t = now + i * 0.062;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(carrierFreq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.022, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(t);
+          osc.stop(t + 0.05);
+        }
       }
 
       setMuted(m) {
         this.muted = m;
         if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(m ? 0 : 0.7, this.ctx.currentTime, 0.02);
+          this.masterGain.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.02);
         }
       }
 
+      // Realistic heavy gunshot: sharp crack + gunpowder boom + sub thump + click
       playLaserShot() {
         if (!this.ctx || this.muted) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        const filter = this.ctx.createBiquadFilter();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(1250, now);
-        osc.frequency.exponentialRampToValueAtTime(165, now + 0.14);
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1900, now);
-        filter.frequency.exponentialRampToValueAtTime(400, now + 0.14);
-        filter.Q.value = 2.4;
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.masterGain);
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(1.35, now);
+        out.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        out.connect(this.masterGain);
+
+        // 1) Sharp high-frequency crack (muzzle blast)
+        if (this.noiseBuffer) {
+          const crack = ctx.createBufferSource();
+          crack.buffer = this.noiseBuffer;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 2200;
+          hp.Q.value = 0.7;
+          const crackGain = ctx.createGain();
+          crackGain.gain.setValueAtTime(1.25, now);
+          crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          crack.connect(hp);
+          hp.connect(crackGain);
+          crackGain.connect(out);
+          crack.start(now);
+          crack.stop(now + 0.07);
+        }
+
+        // 2) Gunpowder boom (lowpass noise, sweeping down)
+        if (this.noiseBuffer) {
+          const boom = ctx.createBufferSource();
+          boom.buffer = this.noiseBuffer;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(1900, now);
+          lp.frequency.exponentialRampToValueAtTime(110, now + 0.32);
+          lp.Q.value = 1.4;
+          const boomGain = ctx.createGain();
+          boomGain.gain.setValueAtTime(1.05, now);
+          boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          boom.connect(lp);
+          lp.connect(boomGain);
+          boomGain.connect(out);
+          boom.start(now);
+          boom.stop(now + 0.4);
+        }
+
+        // 3) Deep sub-bass thump (body of the shot)
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(170, now);
+        sub.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(1.3, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        sub.connect(subGain);
+        subGain.connect(out);
+        sub.start(now);
+        sub.stop(now + 0.42);
+
+        // 4) Metallic breech click
+        const click = ctx.createOscillator();
+        click.type = 'square';
+        click.frequency.setValueAtTime(2400, now);
+        click.frequency.exponentialRampToValueAtTime(900, now + 0.012);
+        const clickGain = ctx.createGain();
+        clickGain.gain.setValueAtTime(0.45, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.014);
+        click.connect(clickGain);
+        clickGain.connect(out);
+        click.start(now);
+        click.stop(now + 0.016);
+
+        // 5) Short echo tail (open jungle)
+        const delay = ctx.createDelay(0.5);
+        delay.delayTime.value = 0.09;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.28;
+        delay.connect(fb);
+        fb.connect(delay);
+        const echoGain = ctx.createGain();
+        echoGain.gain.setValueAtTime(0.42, now);
+        echoGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        out.connect(delay);
+        delay.connect(echoGain);
+        echoGain.connect(this.masterGain);
+      }
+
+      playTargetHit(isHead = false) {
+        if (!this.ctx || this.muted) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.9, now);
+        out.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        out.connect(this.masterGain);
+
+        // Metallic impact 'tink'
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isHead ? 1650 : 1180, now);
+        osc.frequency.exponentialRampToValueAtTime(isHead ? 920 : 620, now + 0.18);
+        const og = ctx.createGain();
+        og.gain.setValueAtTime(0.75, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(og);
+        og.connect(out);
         osc.start(now);
-        osc.stop(now + 0.16);
+        osc.stop(now + 0.22);
+
+        // Impact thud
+        if (this.noiseBuffer) {
+          const n = ctx.createBufferSource();
+          n.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = isHead ? 900 : 520;
+          bp.Q.value = 2.2;
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.55, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          n.connect(bp);
+          bp.connect(ng);
+          ng.connect(out);
+          n.start(now);
+          n.stop(now + 0.16);
+        }
+
+        // Sub thump for kill-ish punch
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(95, now);
+        sub.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(0.5, now);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        sub.connect(sg);
+        sg.connect(out);
+        sub.start(now);
+        sub.stop(now + 0.2);
+      }
+
+      playRemoteShot() {
+        if (!this.ctx || this.muted) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        if (!this.noiseBuffer) return;
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuffer;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1600;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        n.connect(hp);
+        hp.connect(g);
+        g.connect(this.masterGain);
+        n.start(now);
+        n.stop(now + 0.1);
+      }
+
+      playFootstep(onRoad = false) {
+        if (!this.ctx || this.muted) return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        if (!this.noiseBuffer) return;
+        if (onRoad) {
+          const n = ctx.createBufferSource();
+          n.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1300;
+          bp.Q.value = 1.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.19, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          n.connect(bp);
+          bp.connect(g);
+          g.connect(this.masterGain);
+          n.start(now);
+          n.stop(now + 0.1);
+        } else {
+          const n = ctx.createBufferSource();
+          n.buffer = this.noiseBuffer;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 520;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.15, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          n.connect(lp);
+          lp.connect(g);
+          g.connect(this.masterGain);
+          n.start(now);
+          n.stop(now + 0.14);
+          const sub = ctx.createOscillator();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(88, now);
+          sub.frequency.exponentialRampToValueAtTime(52, now + 0.1);
+          const sg = ctx.createGain();
+          sg.gain.setValueAtTime(0.12, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          sub.connect(sg);
+          sg.connect(this.masterGain);
+          sub.start(now);
+          sub.stop(now + 0.12);
+        }
       }
 
       playHitMarker(isBonus = false) {
@@ -1040,6 +1506,8 @@
     const inputName = document.getElementById('input-name');
     const inputRoom = document.getElementById('input-room');
     const btnCreateRoom = document.getElementById('btn-create-room');
+    const btnGlobalRoom = document.getElementById('btn-global-room');
+    const btnVoiceToggle = document.getElementById('btn-voice-toggle');
     const btnJoinRoom = document.getElementById('btn-join-room');
     const btnCopyLink = document.getElementById('btn-copy-link');
     const roomStatusEl = document.getElementById('room-status');
@@ -1051,6 +1519,7 @@
     const btnStartArena = document.getElementById('btn-start-arena');
     const btnPlayAgain = document.getElementById('btn-play-again');
     const btnMainMenu = document.getElementById('btn-main-menu');
+    const voiceBtn = document.getElementById('voice-btn');
     const muteBtn = document.getElementById('mute-btn');
     const exitBtn = document.getElementById('exit-btn');
     const arStatus = document.getElementById('ar-status');
@@ -1077,7 +1546,7 @@
     // 3. THREE.JS SCENE & SURROUNDING GREEN JUNGLE ENVIRONMENT
     // =========================================================================
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 85);
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 260);
     camera.rotation.order = 'YXZ';
     scene.add(camera);
 
@@ -1093,15 +1562,33 @@
     renderer.xr.enabled = true;
     renderer.xr.setReferenceSpaceType('local');
 
+    // Realistic lighting: filmic tone mapping + soft shadows
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
     // Lush Tropical Sunlight + Jungle Bounce
-    const hemiLight = new THREE.HemisphereLight(0xa8ffc4, 0x16361b, 1.45);
+    const hemiLight = new THREE.HemisphereLight(0xc4ecff, 0x214024, 1.4);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff4c2, 1.75);
-    sunLight.position.set(6, 12, 5);
+    const sunLight = new THREE.DirectionalLight(0xfff1cf, 3.1);
+    sunLight.position.set(14, 22, 10);
+    scene.add(sunLight.target);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(isTouchDevice ? 1024 : 2048, isTouchDevice ? 1024 : 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 110;
+    sunLight.shadow.camera.left = -42;
+    sunLight.shadow.camera.right = 42;
+    sunLight.shadow.camera.top = 42;
+    sunLight.shadow.camera.bottom = -42;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.04;
     scene.add(sunLight);
 
-    const jungleRimLight = new THREE.DirectionalLight(0x2eff8a, 0.65);
+    const jungleRimLight = new THREE.DirectionalLight(0x8cffb4, 0.9);
     jungleRimLight.position.set(-7, 3, -6);
     scene.add(jungleRimLight);
 
@@ -1112,95 +1599,365 @@
 
     let firefliesPoints = null;
     const fireflyBasePositions = [];
+    const arenaColliders = []; // Solid boxes for buildings and towers in 3D arena mode
+
+    // True if (x,z) lies on a road (used for footsteps and placement)
+    function isOnRoad(x, z, pad = 0.4) {
+      const half = 5.2 / 2 + pad;
+      if (Math.abs(z) < half && Math.abs(x) < 74) return true;
+      if (Math.abs(x) < half && Math.abs(z) < 74) return true;
+      const rr = Math.hypot(x, z);
+      if (rr > 21.8 - pad && rr < 27 + pad) return true;
+      return false;
+    }
+    let skyMeshRef = null;
+    let floorMeshRef = null;
+    let farForestSystem = null; // Endless low-poly jungle around the player
+
+    // -- Procedural canvas textures for realistic surfaces --
+    function makeCanvasTexture(size, drawFn, repeatX = 1, repeatY = 1) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+      if (maxAniso) tex.anisotropy = Math.min(maxAniso, 4);
+      return tex;
+    }
+
+    const groundTex = makeCanvasTexture(512, (ctx, s) => {
+      ctx.fillStyle = '#3c3323';
+      ctx.fillRect(0, 0, s, s);
+      // moss and damp soil blotches
+      for (let i = 0; i < 2600; i++) {
+        const r = 1 + Math.random() * 9;
+        const g = Math.floor(70 + Math.random() * 80);
+        const rr = Math.floor(30 + Math.random() * 45);
+        const b = Math.floor(18 + Math.random() * 28);
+        ctx.fillStyle = `rgba(${rr},${g},${b},${0.10 + Math.random() * 0.26})`;
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * s, Math.random() * s, r * 1.6, r, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // dry leaf litter
+      for (let i = 0; i < 520; i++) {
+        const x = Math.random() * s;
+        const y = Math.random() * s;
+        ctx.fillStyle = `rgba(${110 + Math.random() * 60},${75 + Math.random() * 40},${30 + Math.random() * 20},${0.25 + Math.random() * 0.3})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 2 + Math.random() * 4, 1 + Math.random() * 2, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // fine grass strokes
+      for (let i = 0; i < 1600; i++) {
+        const x = Math.random() * s;
+        const y = Math.random() * s;
+        ctx.strokeStyle = `rgba(${45 + Math.random() * 40},${100 + Math.random() * 90},${35 + Math.random() * 40},${0.22 + Math.random() * 0.35})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + (Math.random() - 0.5) * 5, y - 3 - Math.random() * 7);
+        ctx.stroke();
+      }
+    }, 120, 120);
+
+    const roadTex = makeCanvasTexture(512, (ctx, s) => {
+      ctx.fillStyle = '#5a5346';
+      ctx.fillRect(0, 0, s, s);
+      // packed dirt and gravel
+      for (let i = 0; i < 3200; i++) {
+        const g = Math.floor(70 + Math.random() * 55);
+        ctx.fillStyle = `rgba(${g + 10},${g},${g - 14},${0.16 + Math.random() * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * s, Math.random() * s, 0.8 + Math.random() * 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // two worn tyre ruts
+      for (const cy of [s * 0.3, s * 0.7]) {
+        ctx.strokeStyle = 'rgba(34,30,24,0.32)';
+        ctx.lineWidth = 38;
+        ctx.beginPath();
+        ctx.moveTo(0, cy + 6);
+        ctx.bezierCurveTo(s * 0.33, cy - 10, s * 0.66, cy + 12, s, cy - 4);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(140,130,110,0.22)';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(0, cy - 14);
+        ctx.bezierCurveTo(s * 0.33, cy - 22, s * 0.66, cy - 6, s, cy - 20);
+        ctx.stroke();
+      }
+      // dirt edges
+      for (let i = 0; i < 600; i++) {
+        const edge = Math.random() > 0.5 ? 0 : s;
+        ctx.fillStyle = `rgba(58,74,38,${0.12 + Math.random() * 0.25})`;
+        ctx.beginPath();
+        ctx.arc(edge + (Math.random() - 0.5) * 60, Math.random() * s, 3 + Math.random() * 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }, 1, 1);
+
+    const wallTex = makeCanvasTexture(512, (ctx, s) => {
+      ctx.fillStyle = '#a9a294';
+      ctx.fillRect(0, 0, s, s);
+      // concrete stains and streaks
+      for (let i = 0; i < 240; i++) {
+        const g = Math.floor(120 + Math.random() * 70);
+        ctx.fillStyle = `rgba(${g},${g - 4},${g - 14},${0.1 + Math.random() * 0.22})`;
+        ctx.fillRect(Math.random() * s, Math.random() * s, 4 + Math.random() * 40, 4 + Math.random() * 70);
+      }
+      for (let i = 0; i < 60; i++) {
+        ctx.strokeStyle = `rgba(70,64,54,${0.14 + Math.random() * 0.22})`;
+        ctx.lineWidth = 1 + Math.random() * 2;
+        const x = Math.random() * s;
+        ctx.beginPath();
+        ctx.moveTo(x, Math.random() * s * 0.3);
+        ctx.lineTo(x + (Math.random() - 0.5) * 18, s * (0.5 + Math.random() * 0.5));
+        ctx.stroke();
+      }
+      // damp moss near the base
+      for (let i = 0; i < 160; i++) {
+        ctx.fillStyle = `rgba(${44 + Math.random() * 30},${88 + Math.random() * 50},${38 + Math.random() * 26},${0.12 + Math.random() * 0.22})`;
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * s, s - Math.random() * 70, 8 + Math.random() * 22, 5 + Math.random() * 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }, 1, 1);
+
+    const roofTex = makeCanvasTexture(512, (ctx, s) => {
+      ctx.fillStyle = '#5f4a3b';
+      ctx.fillRect(0, 0, s, s);
+      // corrugated metal ribs
+      for (let x = 0; x < s; x += 16) {
+        ctx.fillStyle = 'rgba(30,22,16,0.4)';
+        ctx.fillRect(x, 0, 5, s);
+        ctx.fillStyle = 'rgba(190,160,130,0.16)';
+        ctx.fillRect(x + 8, 0, 4, s);
+      }
+      // rust and moss patches
+      for (let i = 0; i < 120; i++) {
+        ctx.fillStyle = Math.random() > 0.5
+          ? `rgba(${100 + Math.random() * 60},${52 + Math.random() * 30},${22 + Math.random() * 16},${0.2 + Math.random() * 0.3})`
+          : `rgba(${50 + Math.random() * 30},${86 + Math.random() * 40},${44 + Math.random() * 26},${0.18 + Math.random() * 0.28})`;
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * s, Math.random() * s, 6 + Math.random() * 22, 4 + Math.random() * 14, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }, 1, 1);
+
+    const barkTex = makeCanvasTexture(512, (ctx, s) => {
+      ctx.fillStyle = '#5d452c';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 170; i++) {
+        const x = Math.random() * s;
+        const wob = (Math.random() - 0.5) * 30;
+        const dark = Math.random() > 0.45;
+        ctx.strokeStyle = dark
+          ? `rgba(32,22,13,${0.22 + Math.random() * 0.4})`
+          : `rgba(150,126,88,${0.18 + Math.random() * 0.3})`;
+        ctx.lineWidth = 1.5 + Math.random() * 6;
+        ctx.beginPath();
+        ctx.moveTo(x, -10);
+        ctx.bezierCurveTo(x + wob, s * 0.33, x - wob, s * 0.66, x, s + 10);
+        ctx.stroke();
+      }
+      // moss patches on the bark
+      for (let i = 0; i < 90; i++) {
+        ctx.fillStyle = `rgba(${40 + Math.random() * 30},${95 + Math.random() * 55},${35 + Math.random() * 30},${0.12 + Math.random() * 0.2})`;
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * s, Math.random() * s, 4 + Math.random() * 14, 3 + Math.random() * 9, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }, 2, 2);
+
+    const leafTex = makeCanvasTexture(512, (ctx, s) => {
+      ctx.fillStyle = '#a9c99b';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 900; i++) {
+        const light = Math.random() > 0.5;
+        const c = light
+          ? `rgba(${190 + Math.random() * 50},${220 + Math.random() * 30},${150 + Math.random() * 50},${0.12 + Math.random() * 0.24})`
+          : `rgba(${55 + Math.random() * 40},${100 + Math.random() * 40},${50 + Math.random() * 30},${0.14 + Math.random() * 0.26})`;
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.ellipse(Math.random() * s, Math.random() * s, 3 + Math.random() * 11, 2 + Math.random() * 5, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }, 2, 2);
+
+    const skyTex = makeCanvasTexture(512, (ctx, s) => {
+      const grad = ctx.createLinearGradient(0, 0, 0, s);
+      grad.addColorStop(0.00, '#2a78c4');
+      grad.addColorStop(0.30, '#6fb7e6');
+      grad.addColorStop(0.47, '#cfe6dc');
+      grad.addColorStop(0.52, '#dcebcf');
+      grad.addColorStop(1.00, '#dcebcf');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, s, s);
+      // layered soft clouds near the horizon
+      for (let c = 0; c < 5; c++) {
+        const cx = Math.random() * s;
+        const cy = s * (0.16 + Math.random() * 0.28);
+        for (let i = 0; i < 26; i++) {
+          const x = cx + (Math.random() - 0.5) * s * 0.34;
+          const y = cy + (Math.random() - 0.5) * s * 0.06;
+          const r = 14 + Math.random() * 36;
+          const cg = ctx.createRadialGradient(x, y, 0, x, y, r);
+          cg.addColorStop(0, `rgba(255,255,255,${0.16 + Math.random() * 0.16})`);
+          cg.addColorStop(0.55, `rgba(240,248,255,${0.08 + Math.random() * 0.08})`);
+          cg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // warm sun glow
+      const sun = ctx.createRadialGradient(s * 0.72, s * 0.2, 0, s * 0.72, s * 0.2, s * 0.24);
+      sun.addColorStop(0, 'rgba(255,250,225,0.95)');
+      sun.addColorStop(0.22, 'rgba(255,240,195,0.45)');
+      sun.addColorStop(1, 'rgba(255,240,195,0)');
+      ctx.fillStyle = sun;
+      ctx.fillRect(0, 0, s, s);
+    }, 1, 1);
 
     function buildGreenJungle() {
-      // Mossy Jungle Ground
-      const floorGeo = new THREE.CircleGeometry(42, 48);
+      // Sky dome (only visible in 3D modes; it lives inside jungleWorldGroup)
+      const skyMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(180, 40, 24),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })
+      );
+      skyMesh.renderOrder = -1;
+      jungleWorldGroup.add(skyMesh);
+      skyMeshRef = skyMesh;
+
+      // Huge endless jungle ground (follows the player, so there is no edge)
+      const floorGeo = new THREE.PlaneGeometry(2400, 2400);
       floorGeo.rotateX(-Math.PI / 2);
       const floorMat = new THREE.MeshStandardMaterial({
-        color: 0x1b4723,
-        roughness: 0.94,
-        metalness: 0.04
+        map: groundTex,
+        roughness: 0.96,
+        metalness: 0.0
       });
       const floorMesh = new THREE.Mesh(floorGeo, floorMat);
       floorMesh.position.y = -1.6;
+      floorMesh.receiveShadow = true;
       jungleWorldGroup.add(floorMesh);
-
-      // Moss / Grass floor patches for rich visual depth
-      const patchMatA = new THREE.MeshStandardMaterial({ color: 0x26632e, roughness: 0.95 });
-      const patchMatB = new THREE.MeshStandardMaterial({ color: 0x15361b, roughness: 0.96 });
-      for (let i = 0; i < 42; i++) {
-        const r = 0.8 + Math.random() * 2.1;
-        const pGeo = new THREE.CircleGeometry(r, 12);
-        pGeo.rotateX(-Math.PI / 2);
-        const pMesh = new THREE.Mesh(pGeo, i % 2 === 0 ? patchMatA : patchMatB);
-        const ang = Math.random() * Math.PI * 2;
-        const dist = Math.random() * 17;
-        pMesh.position.set(Math.cos(ang) * dist, -1.59 + (i % 3) * 0.002, Math.sin(ang) * dist);
-        jungleWorldGroup.add(pMesh);
-      }
+      floorMeshRef = floorMesh;
 
       // Shared Jungle Tree / Bush Materials
-      const barkMat = new THREE.MeshStandardMaterial({ color: 0x4b3320, roughness: 0.9 });
+      const barkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.92 });
       const leafMats = [
-        new THREE.MeshStandardMaterial({ color: 0x1e6b34, roughness: 0.8 }),
-        new THREE.MeshStandardMaterial({ color: 0x27853e, roughness: 0.78 }),
-        new THREE.MeshStandardMaterial({ color: 0x33a349, roughness: 0.75 }),
-        new THREE.MeshStandardMaterial({ color: 0x155226, roughness: 0.85 })
+        new THREE.MeshStandardMaterial({ map: leafTex, color: 0x6fae62, roughness: 0.82 }),
+        new THREE.MeshStandardMaterial({ map: leafTex, color: 0x86c273, roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ map: leafTex, color: 0x9bd27f, roughness: 0.78 }),
+        new THREE.MeshStandardMaterial({ map: leafTex, color: 0x4f8f58, roughness: 0.86 })
       ];
-      const bambooMat = new THREE.MeshStandardMaterial({ color: 0x4da83b, roughness: 0.55 });
+      const bambooMat = new THREE.MeshStandardMaterial({ color: 0x8fbf55, roughness: 0.45 });
 
       function createJungleTree(x, z, scale = 1) {
         const tree = new THREE.Group();
         tree.position.set(x, -1.6, z);
 
-        const trunkH = (2.8 + Math.random() * 2.2) * scale;
-        const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.14 * scale, 0.25 * scale, trunkH, 7),
-          barkMat
-        );
+        const trunkH = (3.2 + Math.random() * 3.0) * scale;
+        const baseR = 0.27 * scale;
+        const topR = 0.10 * scale;
+        const bendX = (Math.random() - 0.5) * 0.28 * scale;
+        const bendZ = (Math.random() - 0.5) * 0.28 * scale;
+
+        const trunkGeo = new THREE.CylinderGeometry(topR, baseR, trunkH, 10, 5);
+        const posAttr = trunkGeo.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          const t = (posAttr.getY(i) + trunkH / 2) / trunkH;
+          posAttr.setX(i, posAttr.getX(i) + bendX * t * t);
+          posAttr.setZ(i, posAttr.getZ(i) + bendZ * t * t);
+        }
+        trunkGeo.computeVertexNormals();
+
+        const trunk = new THREE.Mesh(trunkGeo, barkMat);
         trunk.position.y = trunkH / 2;
-        trunk.rotation.z = (Math.random() - 0.5) * 0.1;
+        trunk.castShadow = true;
+        trunk.receiveShadow = true;
         tree.add(trunk);
 
-        // Layered lush canopies
-        for (let c = 0; c < 3; c++) {
-          const rad = (1.35 - c * 0.26) * scale;
+        // Buttress roots around the trunk base
+        for (let r = 0; r < 4; r++) {
+          const ra = (r / 4) * Math.PI * 2 + Math.random() * 0.6;
+          const root = new THREE.Mesh(new THREE.ConeGeometry(0.13 * scale, 0.8 * scale, 6), barkMat);
+          root.position.set(Math.cos(ra) * baseR * 0.7, 0.26 * scale, Math.sin(ra) * baseR * 0.7);
+          root.rotation.z = Math.cos(ra) * 0.62;
+          root.rotation.x = -Math.sin(ra) * 0.62;
+          root.castShadow = true;
+          tree.add(root);
+        }
+
+        // Layered textured canopies
+        const canopyBaseY = trunkH * 0.82;
+        for (let c = 0; c < 4; c++) {
+          const rad = (1.5 - c * 0.24) * scale;
           const canopy = new THREE.Mesh(
             new THREE.DodecahedronGeometry(rad, 1),
             leafMats[(c + Math.floor(Math.random() * 4)) % leafMats.length]
           );
-          canopy.scale.y = 0.65;
-          canopy.position.set(
-            (Math.random() - 0.5) * 0.45 * scale,
-            trunkH * (0.78 + c * 0.16),
-            (Math.random() - 0.5) * 0.45 * scale
+          canopy.scale.set(
+            1 + (Math.random() - 0.5) * 0.35,
+            0.62 + Math.random() * 0.14,
+            1 + (Math.random() - 0.5) * 0.35
           );
+          canopy.position.set(
+            bendX * 0.9 + (Math.random() - 0.5) * 0.6 * scale,
+            canopyBaseY + c * 0.42 * scale,
+            bendZ * 0.9 + (Math.random() - 0.5) * 0.6 * scale
+          );
+          canopy.rotation.y = Math.random() * Math.PI;
+          canopy.castShadow = true;
+          canopy.receiveShadow = true;
           tree.add(canopy);
         }
 
-        // Hanging jungle vine
-        const vine = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.018, 0.018, 1.5 * scale, 5),
-          leafMats[2]
-        );
-        vine.position.set(0.55 * scale, trunkH * 0.58, 0.25 * scale);
-        tree.add(vine);
+        // Hanging jungle vines
+        for (let v = 0; v < 2; v++) {
+          const vLen = (1.2 + Math.random() * 1.3) * scale;
+          const va = Math.random() * Math.PI * 2;
+          const vine = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.016, 0.02, vLen, 5),
+            leafMats[2]
+          );
+          vine.position.set(
+            bendX * 0.8 + Math.cos(va) * 1.05 * scale,
+            canopyBaseY - vLen * 0.3,
+            bendZ * 0.8 + Math.sin(va) * 1.05 * scale
+          );
+          vine.rotation.z = (Math.random() - 0.5) * 0.16;
+          tree.add(vine);
+        }
 
         return tree;
       }
 
+      // Soft round leafy shrub (the old spiky cactus-like plants are removed)
+      const shrubBlobGeo = new THREE.IcosahedronGeometry(1, 1);
       function createFernBush(x, z, scale = 1) {
         const bush = new THREE.Group();
         bush.position.set(x, -1.6, z);
-        const bladeGeo = new THREE.ConeGeometry(0.18 * scale, 0.9 * scale, 4);
-        for (let b = 0; b < 6; b++) {
-          const blade = new THREE.Mesh(bladeGeo, leafMats[b % leafMats.length]);
-          const a = (b / 6) * Math.PI * 2 + Math.random() * 0.3;
-          blade.position.set(Math.cos(a) * 0.22 * scale, 0.32 * scale, Math.sin(a) * 0.22 * scale);
-          blade.rotation.z = -Math.cos(a) * 0.72;
-          blade.rotation.x = Math.sin(a) * 0.72;
-          bush.add(blade);
+        const blobCount = 6;
+        for (let b = 0; b < blobCount; b++) {
+          const blob = new THREE.Mesh(shrubBlobGeo, leafMats[b % leafMats.length]);
+          const rad = (0.28 + Math.random() * 0.2) * scale;
+          const a = (b / blobCount) * Math.PI * 2 + Math.random() * 0.6;
+          const rr = b === 0 ? 0 : (0.3 + Math.random() * 0.22) * scale;
+          blob.position.set(Math.cos(a) * rr, rad * (0.62 + Math.random() * 0.3), Math.sin(a) * rr);
+          blob.scale.set(rad, rad * (0.72 + Math.random() * 0.25), rad);
+          blob.rotation.y = Math.random() * Math.PI;
+          blob.castShadow = true;
+          blob.receiveShadow = true;
+          bush.add(blob);
         }
         return bush;
       }
@@ -1209,49 +1966,503 @@
         const cluster = new THREE.Group();
         cluster.position.set(x, -1.6, z);
         for (let s = 0; s < 4; s++) {
-          const h = 3.2 + Math.random() * 2.5;
-          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, h, 6), bambooMat);
+          const h = 3.6 + Math.random() * 2.6;
+          const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.068, h, 8), bambooMat);
           stalk.position.set((Math.random() - 0.5) * 0.5, h / 2, (Math.random() - 0.5) * 0.5);
           stalk.rotation.z = (Math.random() - 0.5) * 0.14;
+          stalk.castShadow = true;
           cluster.add(stalk);
+          // Leafy top
+          const top = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), leafMats[s % leafMats.length]);
+          top.position.set(stalk.position.x, h + 0.15, stalk.position.z);
+          top.scale.y = 0.6;
+          top.castShadow = true;
+          cluster.add(top);
         }
         return cluster;
       }
 
+      // ---- ROADS & BUILDINGS around the jungle outpost ----
+      const ROAD_W = 5.2;
+      const roadMatBase = new THREE.MeshStandardMaterial({
+        map: roadTex,
+        roughness: 0.97,
+        metalness: 0,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
+      });
+      function addRoad(x1, z1, x2, z2, width = ROAD_W) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const len = Math.hypot(dx, dz);
+        const geo = new THREE.PlaneGeometry(len, width);
+        geo.rotateX(-Math.PI / 2);
+        const tex = roadTex.clone();
+        tex.needsUpdate = true;
+        tex.repeat.set(len / 9, width / 6);
+        const mat = roadMatBase.clone();
+        mat.map = tex;
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set((x1 + x2) / 2, -1.59, (z1 + z2) / 2);
+        mesh.rotation.y = -Math.atan2(dz, dx);
+        mesh.receiveShadow = true;
+        jungleWorldGroup.add(mesh);
+      }
+      // Main cross roads through the outpost
+      addRoad(-70, 0, 70, 0);
+      addRoad(0, -70, 0, 70);
+      // Ring road around the combat zone
+      const ringGeo = new THREE.RingGeometry(21.8, 27, 72, 1);
+      ringGeo.rotateX(-Math.PI / 2);
+      const ringMat = roadMatBase.clone();
+      const ringTex = roadTex.clone();
+      ringTex.needsUpdate = true;
+      ringTex.repeat.set(18, 2);
+      ringMat.map = ringTex;
+      const ringRoad = new THREE.Mesh(ringGeo, ringMat);
+      ringRoad.position.y = -1.59;
+      ringRoad.receiveShadow = true;
+      jungleWorldGroup.add(ringRoad);
+
+      // Keep tree trunks off the roads
+      function onRoad(x, z, pad = 3.4) {
+        if (Math.abs(z) < pad && Math.abs(x) < 72) return true;
+        if (Math.abs(x) < pad && Math.abs(z) < 72) return true;
+        const rr = Math.hypot(x, z);
+        if (rr > 21.8 - pad && rr < 27 + pad) return true;
+        return false;
+      }
+      const buildingSpots = [];
+      function nearBuilding(x, z, pad = 1.5) {
+        for (let i = 0; i < buildingSpots.length; i++) {
+          const b = buildingSpots[i];
+          if (Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(z - b.z) < b.d / 2 + pad) return true;
+        }
+        return false;
+      }
+
+      const concreteMatBase = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.93, metalness: 0.02 });
+      const woodMat = new THREE.MeshStandardMaterial({ map: barkTex, color: 0xb9a07a, roughness: 0.9 });
+      const metalMat = new THREE.MeshStandardMaterial({ map: roofTex, color: 0x9aa39a, roughness: 0.72, metalness: 0.35 });
+      const roofMatA = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.8, metalness: 0.18 });
+      const roofMatB = new THREE.MeshStandardMaterial({ map: roofTex, color: 0x7f9a8c, roughness: 0.82, metalness: 0.15 });
+      const doorMat = new THREE.MeshStandardMaterial({ color: 0x3b3128, roughness: 0.85 });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x2b3f47,
+        emissive: 0xffc46b,
+        emissiveIntensity: 0.75,
+        roughness: 0.25,
+        metalness: 0.2
+      });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x4a453c, roughness: 0.9 });
+
+      function createBuilding(x, z, w, d, h, rot = 0, style = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, -1.6, z);
+        g.rotation.y = rot;
+
+        const wallMat = style === 1 ? woodMat : (style === 2 ? metalMat : concreteMatBase);
+        const roofMat = style === 2 ? roofMatB : roofMatA;
+
+        const floorPad = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 1.0, 0.14, d + 1.0),
+          trimMat
+        );
+        floorPad.position.y = 0.07;
+        floorPad.receiveShadow = true;
+        g.add(floorPad);
+
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+        walls.position.y = 0.14 + h / 2;
+        walls.castShadow = true;
+        walls.receiveShadow = true;
+        g.add(walls);
+
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 0.22, d + 0.7), roofMat);
+        roof.position.y = 0.14 + h + 0.11;
+        roof.castShadow = true;
+        g.add(roof);
+
+        if (style !== 2) {
+          const roofTop = new THREE.Mesh(new THREE.BoxGeometry(w * 0.55, 0.18, d * 0.55), roofMat);
+          roofTop.position.y = 0.14 + h + 0.3;
+          roofTop.castShadow = true;
+          g.add(roofTop);
+        }
+
+        // door on the front face (+Z)
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.95, 0.1), doorMat);
+        door.position.set(0, 0.14 + 0.98, d / 2 + 0.03);
+        g.add(door);
+        const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.1, 0.06), trimMat);
+        doorFrame.position.set(0, 0.14 + 1.05, d / 2 + 0.005);
+        g.add(doorFrame);
+        door.position.z = d / 2 + 0.07;
+
+        // small awning over the door
+        const awning = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.7), roofMat);
+        awning.position.set(0, 0.14 + 2.2, d / 2 + 0.32);
+        awning.rotation.x = 0.18;
+        awning.castShadow = true;
+        g.add(awning);
+
+        // glowing windows on front and sides
+        const winW = Math.min(0.85, w * 0.22);
+        const winY = 0.14 + h * 0.62;
+        if (w > 2.6) {
+          for (const sx of [-1, 1]) {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(winW, 0.72, 0.07), glassMat);
+            win.position.set(sx * (w * 0.3), winY, d / 2 + 0.035);
+            g.add(win);
+            const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.14, 0.08, 0.12), trimMat);
+            sill.position.set(sx * (w * 0.3), winY - 0.42, d / 2 + 0.05);
+            g.add(sill);
+          }
+        }
+        for (const sx of [-1, 1]) {
+          if (d > 2.6) {
+            const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.72, winW), glassMat);
+            sideWin.position.set(sx * (w / 2 + 0.035), winY, 0);
+            g.add(sideWin);
+          }
+        }
+
+        // roof edge trim
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(w + 0.9, 0.1, d + 0.9), trimMat);
+        edge.position.y = 0.14 + h;
+        g.add(edge);
+
+        jungleWorldGroup.add(g);
+        buildingSpots.push({ x, z, w: Math.max(w, d) + 1.2, d: Math.max(w, d) + 1.2 });
+        arenaColliders.push({ x, z, hw: w / 2 + 0.02, hd: d / 2 + 0.02, rot });
+        return g;
+      }
+
+      function createWatchtower(x, z, scale = 1) {
+        const g = new THREE.Group();
+        g.position.set(x, -1.6, z);
+        const legH = 4.6 * scale;
+        const baseW = 1.5 * scale;
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, legH, 0.18), trimMat);
+            leg.position.set(sx * baseW / 2, legH / 2, sz * baseW / 2);
+            leg.castShadow = true;
+            g.add(leg);
+          }
+        }
+        // cross braces
+        for (let b = 0; b < 2; b++) {
+          const brace = new THREE.Mesh(new THREE.BoxGeometry(baseW * 1.3, 0.09, 0.09), trimMat);
+          brace.position.set(0, legH * (0.3 + b * 0.35), baseW / 2);
+          brace.rotation.z = b === 0 ? 0.75 : -0.75;
+          g.add(brace);
+          const brace2 = brace.clone();
+          brace2.position.z = -baseW / 2;
+          g.add(brace2);
+        }
+        const deckSize = baseW * 1.7;
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(deckSize, 0.16, deckSize), woodMat);
+        deck.position.y = legH + 0.08;
+        deck.castShadow = true;
+        g.add(deck);
+        // railing
+        for (const s of [-1, 1]) {
+          const railF = new THREE.Mesh(new THREE.BoxGeometry(deckSize, 0.08, 0.08), trimMat);
+          railF.position.set(0, legH + 0.75, s * deckSize / 2);
+          g.add(railF);
+          const railS = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, deckSize), trimMat);
+          railS.position.set(s * deckSize / 2, legH + 0.75, 0);
+          g.add(railS);
+        }
+        // posts and roof
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.7, 0.09), trimMat);
+            post.position.set(sx * deckSize * 0.44, legH + 0.9, sz * deckSize * 0.44);
+            post.castShadow = true;
+            g.add(post);
+          }
+        }
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(deckSize * 0.95, 1.1, 4), roofMatA);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = legH + 2.25;
+        roof.castShadow = true;
+        g.add(roof);
+        // ladder rungs
+        for (let r = 0; r < 6; r++) {
+          const rung = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), trimMat);
+          rung.position.set(0, 0.6 + r * 0.7, baseW / 2 + 0.08);
+          g.add(rung);
+        }
+        jungleWorldGroup.add(g);
+        buildingSpots.push({ x, z, w: baseW * 2, d: baseW * 2 });
+        arenaColliders.push({ x, z, hw: baseW * 0.8, hd: baseW * 0.8, rot: 0 });
+        return g;
+      }
+
+      // ---- Cover / hiding blocks ----
+      const crateMat = new THREE.MeshStandardMaterial({ map: barkTex, color: 0xb38a5a, roughness: 0.85 });
+      const concreteBarrierMat = new THREE.MeshStandardMaterial({ map: wallTex, color: 0x9a9a92, roughness: 0.92 });
+      const sandbagMat = new THREE.MeshStandardMaterial({ color: 0xc9b58a, roughness: 0.98 });
+      const barrelMat = new THREE.MeshStandardMaterial({ map: roofTex, color: 0x6b7a62, roughness: 0.7, metalness: 0.25 });
+
+      function createCrate(x, z, size = 1.0, rot = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, -1.6, z);
+        g.rotation.y = rot;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), crateMat);
+        box.position.y = size / 2;
+        box.castShadow = true;
+        box.receiveShadow = true;
+        g.add(box);
+        // cross planks
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(size * 1.02, 0.06, size * 0.18), trimMat);
+        plank.position.y = size / 2;
+        plank.rotation.y = Math.PI / 4;
+        g.add(plank);
+        const plank2 = plank.clone();
+        plank2.rotation.y = -Math.PI / 4;
+        g.add(plank2);
+        jungleWorldGroup.add(g);
+        arenaColliders.push({ x, z, hw: size / 2 + 0.06, hd: size / 2 + 0.06, rot });
+        return g;
+      }
+
+      function createBarrier(x, z, w = 2.4, h = 0.95, rot = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, -1.6, z);
+        g.rotation.y = rot;
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.32), concreteBarrierMat);
+        wall.position.y = h / 2;
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        g.add(wall);
+        // top lip
+        const lip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.1, 0.4), trimMat);
+        lip.position.y = h + 0.05;
+        g.add(lip);
+        // warning stripes
+        for (let i = 0; i < 3; i++) {
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, h * 0.35, 0.34), new THREE.MeshStandardMaterial({ color: 0xffd500, roughness: 0.6 }));
+          stripe.position.set(-w / 2 + 0.35 + i * 0.9, h * 0.55, 0);
+          g.add(stripe);
+        }
+        jungleWorldGroup.add(g);
+        arenaColliders.push({ x, z, hw: w / 2 + 0.1, hd: 0.22, rot });
+        return g;
+      }
+
+      function createSandbagWall(x, z, w = 2.6, rot = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, -1.6, z);
+        g.rotation.y = rot;
+        const rows = 3;
+        const bagW = 0.55, bagH = 0.22, bagD = 0.32;
+        for (let r = 0; r < rows; r++) {
+          const count = Math.floor(w / bagW);
+          for (let i = 0; i < count; i++) {
+            const bag = new THREE.Mesh(new THREE.BoxGeometry(bagW, bagH, bagD), sandbagMat);
+            bag.position.set(-w / 2 + bagW / 2 + i * bagW + (r % 2 ? bagW / 2 : 0), bagH / 2 + r * bagH, 0);
+            bag.rotation.y = (Math.random() - 0.5) * 0.12;
+            bag.castShadow = true;
+            bag.receiveShadow = true;
+            g.add(bag);
+          }
+        }
+        jungleWorldGroup.add(g);
+        arenaColliders.push({ x, z, hw: w / 2 + 0.1, hd: 0.22, rot });
+        return g;
+      }
+
+      function createBarrel(x, z, rot = 0) {
+        const g = new THREE.Group();
+        g.position.set(x, -1.6, z);
+        g.rotation.y = rot;
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.95, 12), barrelMat);
+        barrel.position.y = 0.475;
+        barrel.castShadow = true;
+        barrel.receiveShadow = true;
+        g.add(barrel);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.03, 6, 16), trimMat);
+        ring.position.y = 0.72;
+        ring.rotation.x = Math.PI / 2;
+        g.add(ring);
+        const ring2 = ring.clone();
+        ring2.position.y = 0.24;
+        g.add(ring2);
+        jungleWorldGroup.add(g);
+        arenaColliders.push({ x, z, hw: 0.36, hd: 0.36, rot: 0 });
+        return g;
+      }
+
+      // Place cover blocks around the outpost for hiding
+      const coverSpots = [
+        { type: 'barrier', x: 6, z: 2.6, rot: 0 },
+        { type: 'barrier', x: -7, z: 3.0, rot: 0 },
+        { type: 'barrier', x: 0, z: 10.5, rot: Math.PI / 2 },
+        { type: 'barrier', x: 0, z: -10.5, rot: Math.PI / 2 },
+        { type: 'crate', x: 9, z: -3.5, size: 1.1, rot: 0.4 },
+        { type: 'crate', x: -10, z: -2.5, size: 1.0, rot: -0.3 },
+        { type: 'crate', x: 13, z: 6.5, size: 0.9, rot: 0.7 },
+        { type: 'crate', x: -14, z: 7.0, size: 1.0, rot: -0.5 },
+        { type: 'sandbag', x: 4.5, z: -8.5, w: 2.6, rot: 0 },
+        { type: 'sandbag', x: -5.0, z: 8.5, w: 2.6, rot: 0 },
+        { type: 'barrel', x: 2.2, z: 4.2, rot: 0 },
+        { type: 'barrel', x: -2.5, z: 4.0, rot: 0 },
+        { type: 'barrel', x: 2.0, z: -4.5, rot: 0 },
+        { type: 'barrel', x: -2.2, z: -4.2, rot: 0 },
+        { type: 'crate', x: 20, z: -4.0, size: 1.2, rot: 0.2 },
+        { type: 'crate', x: -21, z: 4.5, size: 1.1, rot: -0.4 },
+        { type: 'barrier', x: 23, z: 0, rot: Math.PI / 2 },
+        { type: 'barrier', x: -23, z: 0, rot: Math.PI / 2 }
+      ];
+      coverSpots.forEach((c) => {
+        if (c.type === 'barrier') createBarrier(c.x, c.z, c.w || 2.4, c.h || 0.95, c.rot || 0);
+        else if (c.type === 'crate') createCrate(c.x, c.z, c.size || 1.0, c.rot || 0);
+        else if (c.type === 'sandbag') createSandbagWall(c.x, c.z, c.w || 2.6, c.rot || 0);
+        else if (c.type === 'barrel') createBarrel(c.x, c.z, c.rot || 0);
+      });
+
+      // Buildings: outpost along the main roads (both sides), facing the road
+      const BL = 3.0; // gap from road edge
+      // North road (z negative) and south road (z positive) buildings on the X road
+      const eastWestSpots = [
+        { x: 11, z: -(ROAD_W / 2 + BL + 2.0), w: 4.4, d: 4.0, h: 2.9, rot: 0, style: 0 },
+        { x: 16.5, z: (ROAD_W / 2 + BL + 2.2), w: 5.2, d: 4.4, h: 3.1, rot: 0, style: 2 },
+        { x: -12.5, z: -(ROAD_W / 2 + BL + 2.0), w: 4.8, d: 4.0, h: 2.8, rot: 0, style: 1 },
+        { x: -18, z: (ROAD_W / 2 + BL + 2.0), w: 4.2, d: 3.8, h: 2.7, rot: 0, style: 0 },
+        { x: 25, z: -(ROAD_W / 2 + BL + 0.6), w: 3.6, d: 3.2, h: 2.5, rot: 0, style: 1 },
+        { x: -26, z: (ROAD_W / 2 + BL + 0.8), w: 4.6, d: 3.6, h: 2.6, rot: 0, style: 2 }
+      ];
+      eastWestSpots.forEach((b) => createBuilding(b.x, b.z, b.w, b.d, b.h, b.rot, b.style));
+
+      // Buildings along the Z road (east and west of the crossing)
+      const northSouthSpots = [
+        { x: ROAD_W / 2 + BL + 2.1, z: 12.5, w: 4.2, d: 4.2, h: 2.8, rot: -Math.PI / 2, style: 0 },
+        { x: -(ROAD_W / 2 + BL + 2.1), z: 17.5, w: 4.8, d: 4.2, h: 3.0, rot: Math.PI / 2, style: 1 },
+        { x: ROAD_W / 2 + BL + 2.1, z: -13.5, w: 4.6, d: 4.2, h: 2.9, rot: -Math.PI / 2, style: 2 },
+        { x: -(ROAD_W / 2 + BL + 2.1), z: -18.5, w: 4.0, d: 3.8, h: 2.7, rot: Math.PI / 2, style: 0 }
+      ];
+      northSouthSpots.forEach((b) => createBuilding(b.x, b.z, b.w, b.d, b.h, b.rot, b.style));
+
+      // Two watchtowers on the ring road
+      createWatchtower(19.5, 19.5, 1.0);
+      createWatchtower(-19.5, -19.5, 1.0);
+
       // Mid-arena trees & bushes for tactical jungle cover
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-        const r = 4.8 + Math.random() * 4.2;
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const r = 7 + Math.random() * 16;
         const x = Math.cos(a) * r;
         const z = Math.sin(a) * r;
-        jungleWorldGroup.add(createJungleTree(x, z, 0.85 + Math.random() * 0.35));
+        if (onRoad(x, z, 3.8) || nearBuilding(x, z, 2)) continue;
+        jungleWorldGroup.add(createJungleTree(x, z, 0.85 + Math.random() * 0.4));
         jungleWorldGroup.add(createFernBush(x + (Math.random() - 0.5) * 1.4, z + (Math.random() - 0.5) * 1.4, 1.1));
       }
 
-      // Dense outer surrounding jungle wall (radius 10m - 20m)
-      for (let i = 0; i < 40; i++) {
-        const a = (i / 40) * Math.PI * 2 + Math.random() * 0.15;
-        const r = 10.5 + Math.random() * 9.5;
+      // Dense outer surrounding jungle wall (radius 34m - 62m)
+      for (let i = 0; i < 90; i++) {
+        const a = (i / 90) * Math.PI * 2 + Math.random() * 0.12;
+        const r = 35 + Math.random() * 27;
         const x = Math.cos(a) * r;
         const z = Math.sin(a) * r;
-        jungleWorldGroup.add(createJungleTree(x, z, 1.15 + Math.random() * 0.6));
-        if (i % 2 === 0) jungleWorldGroup.add(createBambooCluster(x * 0.9, z * 0.9));
-        jungleWorldGroup.add(createFernBush(x * 0.85, z * 0.85, 1.4));
+        if (Math.abs(z) < 4.4 || Math.abs(x) < 4.4) continue;
+        jungleWorldGroup.add(createJungleTree(x, z, 1.15 + Math.random() * 0.7));
+        if (i % 2 === 0) jungleWorldGroup.add(createBambooCluster(x * 0.95, z * 0.95));
+        jungleWorldGroup.add(createFernBush(x * 0.92, z * 0.92, 1.4));
       }
 
       // Scattered low ferns inside the clearing
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 60; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = 2.2 + Math.random() * 7.5;
-        jungleWorldGroup.add(createFernBush(Math.cos(a) * r, Math.sin(a) * r, 0.75 + Math.random() * 0.5));
+        const r = 2.2 + Math.random() * 28;
+        const fxp = Math.cos(a) * r, fzp = Math.sin(a) * r;
+        if (onRoad(fxp, fzp, 3.0) || nearBuilding(fxp, fzp, 0.8)) continue;
+        jungleWorldGroup.add(createFernBush(fxp, fzp, 0.75 + Math.random() * 0.5));
       }
 
+      // Fallen mossy logs
+      const logMat = new THREE.MeshStandardMaterial({ map: barkTex, color: 0xb8a184, roughness: 0.95 });
+      const mossMat = new THREE.MeshStandardMaterial({ color: 0x3f7a3c, roughness: 0.98 });
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 6 + Math.random() * 26;
+        const lx = Math.cos(a) * r, lz = Math.sin(a) * r;
+        if (onRoad(lx, lz, 4.0) || nearBuilding(lx, lz, 1.2)) continue;
+        const len = 2.2 + Math.random() * 2.6;
+        const rad = 0.2 + Math.random() * 0.14;
+        const log = new THREE.Group();
+        log.position.set(Math.cos(a) * r, -1.6 + rad * 0.85, Math.sin(a) * r);
+        log.rotation.y = Math.random() * Math.PI;
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.85, rad, len, 12), logMat);
+        cyl.rotation.z = Math.PI / 2;
+        cyl.castShadow = true;
+        cyl.receiveShadow = true;
+        log.add(cyl);
+        const mossStrip = new THREE.Mesh(new THREE.BoxGeometry(len * 0.8, rad * 0.5, rad * 0.7), mossMat);
+        mossStrip.position.set(0, rad * 0.75, 0);
+        log.add(mossStrip);
+        jungleWorldGroup.add(log);
+      }
+
+      // Mossy rocks
+      const rockMats = [
+        new THREE.MeshStandardMaterial({ color: 0x6e6b60, roughness: 0.98 }),
+        new THREE.MeshStandardMaterial({ color: 0x585b52, roughness: 0.98 })
+      ];
+      for (let i = 0; i < 46; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 5 + Math.random() * 32;
+        const rkx = Math.cos(a) * r, rkz = Math.sin(a) * r;
+        if (onRoad(rkx, rkz, 3.2) || nearBuilding(rkx, rkz, 1.2)) continue;
+        const s = 0.3 + Math.random() * 0.75;
+        const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), rockMats[i % 2]);
+        rock.position.set(rkx, -1.6 + s * 0.35, rkz);
+        rock.scale.set(1 + Math.random() * 0.5, 0.55 + Math.random() * 0.5, 1 + Math.random() * 0.4);
+        rock.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        jungleWorldGroup.add(rock);
+      }
+
+      // Instanced grass tufts across the clearing
+      const grassGeo = new THREE.ConeGeometry(0.035, 0.42, 3);
+      grassGeo.translate(0, 0.21, 0);
+      const grassMat = new THREE.MeshStandardMaterial({ color: 0x4a8f3f, roughness: 0.95 });
+      const grassCount = isTouchDevice ? 900 : 1600;
+      const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
+      grass.receiveShadow = true;
+      const dummy = new THREE.Object3D();
+      const grassColor = new THREE.Color();
+      for (let i = 0; i < grassCount; i++) {
+        let gx = 0, gz = 0, tries = 0;
+        do {
+          const a = Math.random() * Math.PI * 2;
+          const r = 1.2 + Math.random() * 38;
+          gx = Math.cos(a) * r;
+          gz = Math.sin(a) * r;
+          tries++;
+        } while ((onRoad(gx, gz, 1.6) || nearBuilding(gx, gz, 0.4)) && tries < 8);
+        dummy.position.set(gx, -1.6, gz);
+        dummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.25);
+        dummy.scale.set(0.8 + Math.random() * 0.8, 0.55 + Math.random() * 0.9, 0.8 + Math.random() * 0.6);
+        dummy.updateMatrix();
+        grass.setMatrixAt(i, dummy.matrix);
+        grassColor.setHSL(0.28 + Math.random() * 0.07, 0.45 + Math.random() * 0.2, 0.24 + Math.random() * 0.16);
+        grass.setColorAt(i, grassColor);
+      }
+      grass.instanceMatrix.needsUpdate = true;
+      if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
+      jungleWorldGroup.add(grass);
+
       // Floating Golden-Green Fireflies (visible in both Jungle & AR perimeter!)
-      const ffCount = 260;
+      const ffCount = 360;
       const ffPos = new Float32Array(ffCount * 3);
       for (let i = 0; i < ffCount; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = 2.5 + Math.random() * 13;
+        const r = 2.5 + Math.random() * 34;
         const x = Math.cos(a) * r;
         const y = -1.1 + Math.random() * 4.5;
         const z = Math.sin(a) * r;
@@ -1262,16 +2473,188 @@
       }
       const ffGeo = new THREE.BufferGeometry();
       ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+      // Soft round glow sprite so fireflies do not render as square pixels
+      const ffSpriteCanvas = document.createElement('canvas');
+      ffSpriteCanvas.width = ffSpriteCanvas.height = 64;
+      const ffCtx = ffSpriteCanvas.getContext('2d');
+      const ffGrad = ffCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      ffGrad.addColorStop(0, 'rgba(255,255,210,1)');
+      ffGrad.addColorStop(0.25, 'rgba(220,255,140,0.85)');
+      ffGrad.addColorStop(0.6, 'rgba(160,220,90,0.25)');
+      ffGrad.addColorStop(1, 'rgba(160,220,90,0)');
+      ffCtx.fillStyle = ffGrad;
+      ffCtx.fillRect(0, 0, 64, 64);
+      const ffSpriteTex = new THREE.CanvasTexture(ffSpriteCanvas);
+      ffSpriteTex.colorSpace = THREE.SRGBColorSpace;
       const ffMat = new THREE.PointsMaterial({
-        color: 0xbfff4f,
-        size: 0.085,
+        color: 0xffffff,
+        map: ffSpriteTex,
+        size: 0.16,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.9,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       });
       firefliesPoints = new THREE.Points(ffGeo, ffMat);
       junglePerimeterGroup.add(firefliesPoints);
+
+      // ---- Premium surroundings: sun shafts, dust motes, wildflowers ----
+      const shaftTexCanvas = document.createElement('canvas');
+      shaftTexCanvas.width = shaftTexCanvas.height = 128;
+      const sctx = shaftTexCanvas.getContext('2d');
+      const sgrad = sctx.createLinearGradient(0, 0, 0, 128);
+      sgrad.addColorStop(0, 'rgba(255,245,200,0.0)');
+      sgrad.addColorStop(0.15, 'rgba(255,245,200,0.55)');
+      sgrad.addColorStop(0.85, 'rgba(255,245,200,0.18)');
+      sgrad.addColorStop(1, 'rgba(255,245,200,0.0)');
+      sctx.fillStyle = sgrad;
+      sctx.fillRect(0, 0, 128, 128);
+      const shaftTex = new THREE.CanvasTexture(shaftTexCanvas);
+      shaftTex.colorSpace = THREE.SRGBColorSpace;
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2 + Math.random() * 0.4;
+        const r = 4 + Math.random() * 14;
+        const shaft = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.2 + Math.random() * 2.4, 16 + Math.random() * 8),
+          new THREE.MeshBasicMaterial({ map: shaftTex, color: 0xfff1cf, transparent: true, opacity: 0.12 + Math.random() * 0.1, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+        );
+        shaft.position.set(Math.cos(a) * r, 6, Math.sin(a) * r);
+        shaft.rotation.y = -a + Math.PI / 2;
+        shaft.rotation.x = 0.05 + Math.random() * 0.12;
+        jungleWorldGroup.add(shaft);
+      }
+
+      // Floating dust / pollen motes
+      const dustCount = isTouchDevice ? 180 : 320;
+      const dustPos = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * 30;
+        dustPos[i * 3] = Math.cos(a) * r;
+        dustPos[i * 3 + 1] = -1.2 + Math.random() * 6;
+        dustPos[i * 3 + 2] = Math.sin(a) * r;
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dustMat = new THREE.PointsMaterial({ color: 0xfff6d6, size: 0.05, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+      const dustPoints = new THREE.Points(dustGeo, dustMat);
+      jungleWorldGroup.add(dustPoints);
+      // Animate dust slowly upward in the render loop via a stored reference
+      window.__dustPoints = dustPoints;
+      window.__dustBase = dustPos.slice();
+
+      // Wildflowers (tiny colored blobs scattered on the grass)
+      const flowerGeo = new THREE.IcosahedronGeometry(0.12, 0);
+      const flowerColors = [0xffe066, 0xff7eb3, 0xffffff, 0xc77dff, 0xff9f43];
+      const flowerInst = new THREE.InstancedMesh(flowerGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), isTouchDevice ? 120 : 220);
+      flowerInst.frustumCulled = false;
+      const fDummy = new THREE.Object3D();
+      const fColor = new THREE.Color();
+      let fIdx = 0;
+      for (let i = 0; i < flowerInst.count; i++) {
+        let fx, fz, tries = 0;
+        do {
+          const a = Math.random() * Math.PI * 2;
+          const r = 1.5 + Math.random() * 30;
+          fx = Math.cos(a) * r;
+          fz = Math.sin(a) * r;
+          tries++;
+        } while ((isOnRoad(fx, fz, 1.2) || Math.hypot(fx, fz) < 2) && tries < 6);
+        fDummy.position.set(fx, -1.45, fz);
+        fDummy.scale.setScalar(0.7 + Math.random() * 0.9);
+        fDummy.updateMatrix();
+        flowerInst.setMatrixAt(fIdx, fDummy.matrix);
+        fColor.set(flowerColors[Math.floor(Math.random() * flowerColors.length)]);
+        flowerInst.setColorAt(fIdx, fColor);
+        fIdx++;
+      }
+      flowerInst.count = fIdx;
+      flowerInst.instanceMatrix.needsUpdate = true;
+      if (flowerInst.instanceColor) flowerInst.instanceColor.needsUpdate = true;
+      jungleWorldGroup.add(flowerInst);
+
+      // ---- Endless low-poly jungle around the player (infinite area) ----
+      const FAR_CELL = 44;        // cell size (m)
+      const FAR_PER_CELL = 14;    // trees per cell
+      const FAR_RANGE = 3;        // cells around the player (7 x 7)
+      const FAR_MAX = (FAR_RANGE * 2 + 1) * (FAR_RANGE * 2 + 1) * FAR_PER_CELL;
+
+      const farTrunkGeo = new THREE.CylinderGeometry(0.16, 0.3, 4.4, 6, 1);
+      farTrunkGeo.translate(0, 2.2, 0);
+      const farCanopyGeoA = new THREE.IcosahedronGeometry(1.8, 1);
+      const farCanopyGeoB = new THREE.IcosahedronGeometry(1.3, 1);
+
+      const farTrunkInst = new THREE.InstancedMesh(farTrunkGeo, barkMat, FAR_MAX);
+      const farCanopyInstA = new THREE.InstancedMesh(farCanopyGeoA, leafMats[0], FAR_MAX);
+      const farCanopyInstB = new THREE.InstancedMesh(farCanopyGeoB, leafMats[3], FAR_MAX);
+      [farTrunkInst, farCanopyInstA, farCanopyInstB].forEach((m) => {
+        m.frustumCulled = false;
+        m.count = 0;
+        jungleWorldGroup.add(m);
+      });
+
+      // Stable hash so the same world cell always gets the same trees
+      function farRand(ix, iz, k) {
+        let h = Math.imul(ix | 0, 374761393) ^ Math.imul(iz | 0, 668265263) ^ Math.imul(k | 0, 1274126177);
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        h ^= h >>> 16;
+        return (h >>> 0) / 4294967296;
+      }
+
+      const farDummy = new THREE.Object3D();
+      function rebuildFarForest(px, pz) {
+        const cx = Math.floor(px / FAR_CELL);
+        const cz = Math.floor(pz / FAR_CELL);
+        if (farForestSystem && farForestSystem.cx === cx && farForestSystem.cz === cz) return;
+        let idx = 0;
+        for (let dx = -FAR_RANGE; dx <= FAR_RANGE; dx++) {
+          for (let dz = -FAR_RANGE; dz <= FAR_RANGE; dz++) {
+            const gx = cx + dx;
+            const gz = cz + dz;
+            for (let j = 0; j < FAR_PER_CELL; j++) {
+              const wx = gx * FAR_CELL + farRand(gx, gz, j * 7) * FAR_CELL;
+              const wz = gz * FAR_CELL + farRand(gx, gz, j * 7 + 1) * FAR_CELL;
+              // Keep the crafted outpost (buildings, roads, detailed forest) clear
+              if (Math.hypot(wx, wz) < 70) continue;
+              if (Math.abs(wz) < 6 && Math.abs(wx) < 78) continue;
+              if (Math.abs(wx) < 6 && Math.abs(wz) < 78) continue;
+              const s = 0.85 + farRand(gx, gz, j * 7 + 2) * 0.9;
+              const rot = farRand(gx, gz, j * 7 + 3) * Math.PI * 2;
+
+              farDummy.position.set(wx, -1.6, wz);
+              farDummy.rotation.set(0, rot, 0);
+              farDummy.scale.set(s, s, s);
+              farDummy.updateMatrix();
+              farTrunkInst.setMatrixAt(idx, farDummy.matrix);
+
+              farDummy.position.set(wx, -1.6 + 4.7 * s, wz);
+              farDummy.rotation.set(0, rot * 1.7, 0);
+              farDummy.scale.set(1.5 * s, 1.05 * s, 1.5 * s);
+              farDummy.updateMatrix();
+              farCanopyInstA.setMatrixAt(idx, farDummy.matrix);
+
+              farDummy.position.set(wx + Math.cos(rot) * 0.95 * s, -1.6 + 3.9 * s, wz + Math.sin(rot) * 0.95 * s);
+              farDummy.rotation.set(0, rot * 2.3, 0);
+              farDummy.scale.set(s, 0.8 * s, s);
+              farDummy.updateMatrix();
+              farCanopyInstB.setMatrixAt(idx, farDummy.matrix);
+              idx++;
+            }
+          }
+        }
+        farTrunkInst.count = idx;
+        farCanopyInstA.count = idx;
+        farCanopyInstB.count = idx;
+        farTrunkInst.instanceMatrix.needsUpdate = true;
+        farCanopyInstA.instanceMatrix.needsUpdate = true;
+        farCanopyInstB.instanceMatrix.needsUpdate = true;
+        if (!farForestSystem) farForestSystem = {};
+        farForestSystem.cx = cx;
+        farForestSystem.cz = cz;
+      }
+      farForestSystem = { cx: null, cz: null };
+      rebuildFarForest(0, 0);
+      farForestSystem.rebuild = rebuildFarForest;
     }
     buildGreenJungle();
 
@@ -1369,11 +2752,75 @@
 
     const remotePlayers = new Map(); // id -> { id, name, color, group, bodyHit, headHit, tagEl, hpFill, targetPos, ... }
 
+    // ---- Voice chat (Trystero WebRTC) ----
+    let localVoiceStream = null;
+    let micEnabled = false;
+    let masterMuted = false;
+    const remoteAudioEls = new Map();
+
+    function addRemoteAudio(peerId, stream) {
+      let audio = remoteAudioEls.get(peerId);
+      if (!audio) {
+        audio = document.createElement('audio');
+        audio.autoplay = true;
+        audio.playsInline = true;
+        document.body.appendChild(audio);
+        remoteAudioEls.set(peerId, audio);
+      }
+      audio.srcObject = stream;
+      audio.muted = masterMuted;
+      audio.play().catch(() => {});
+    }
+    function removeRemoteAudio(peerId) {
+      const a = remoteAudioEls.get(peerId);
+      if (a) { a.srcObject = null; a.remove(); }
+      remoteAudioEls.delete(peerId);
+    }
+    function clearRemoteAudio() {
+      remoteAudioEls.forEach((a) => { a.srcObject = null; a.remove(); });
+      remoteAudioEls.clear();
+    }
+    function setRemoteAudioMuted(m) {
+      masterMuted = m;
+      remoteAudioEls.forEach((a) => { a.muted = m; });
+    }
+    function updateVoiceUI() {
+      if (btnVoiceToggle) btnVoiceToggle.textContent = micEnabled ? '🎤 VOICE CHAT: ON' : '🎤 VOICE CHAT: OFF';
+      if (voiceBtn) voiceBtn.textContent = micEnabled ? '🎙️' : '🔇';
+      if (voiceBtn) voiceBtn.classList.toggle('active', micEnabled);
+    }
+    async function toggleVoice() {
+      sound.unlock();
+      if (micEnabled) {
+        if (localVoiceStream) localVoiceStream.getTracks().forEach((t) => t.stop());
+        if (mp.room && localVoiceStream) { try { mp.room.removeStream(localVoiceStream); } catch (_) {} }
+        localVoiceStream = null;
+        micEnabled = false;
+      } else {
+        try {
+          localVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          micEnabled = true;
+          if (mp.room) { try { mp.room.addStream(localVoiceStream); } catch (_) {} }
+        } catch (_) {
+          if (roomStatusText) roomStatusText.textContent = 'Microphone blocked or unavailable.';
+          micEnabled = false;
+          localVoiceStream = null;
+        }
+      }
+      updateVoiceUI();
+    }
+
+    const GLOBAL_ROOM_CODE = 'GLOBAL'; // One shared room for every player
+
     const mp = {
-      client: null,
+      room: null,
       connected: false,
       roomCode: '',
-      lastStateSent: 0
+      lastStateSent: 0,
+      sendState: null,
+      sendShoot: null,
+      sendHit: null,
+      peerToPlayer: {}
     };
 
     function genRoomCode() {
@@ -1383,7 +2830,7 @@
       return out;
     }
 
-    function connectToRoom(code) {
+    async function connectToRoom(code) {
       const cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       if (!cleanCode) return;
 
@@ -1391,71 +2838,110 @@
       localStorage.setItem('lw_name', myName);
       inputRoom.value = cleanCode;
 
-      if (mp.client) {
-        try { mp.client.end(true); } catch (_) {}
-        mp.client = null;
+      if (mp.room) {
+        try { mp.room.leave(); } catch (_) {}
+        mp.room = null;
       }
       clearRemotePlayers();
+      clearRemoteAudio();
+      mp.peerToPlayer = {};
 
       mp.roomCode = cleanCode;
       mp.connected = false;
       roomStatusEl.classList.remove('online');
-      roomStatusText.textContent = `Connecting to ${cleanCode}...`;
+      roomStatusText.textContent = cleanCode === GLOBAL_ROOM_CODE
+        ? 'Connecting to Global Room...'
+        : `Connecting to ${cleanCode}...`;
 
-      if (typeof window.mqtt === 'undefined') {
-        roomStatusText.textContent = 'MQTT offline — Solo mode available';
+      const isGlobal = cleanCode === GLOBAL_ROOM_CODE;
+      const appId = isGlobal ? 'lightwars-jungle-global-v1' : 'lightwars-jungle-custom-v1';
+      const roomId = isGlobal ? 'ALL-PLAYERS' : cleanCode;
+
+      let trystero = null;
+      try {
+        trystero = await import('https://cdn.jsdelivr.net/npm/trystero@0.21.8/src/mqtt.js/+esm');
+      } catch (_) {
+        trystero = null;
+      }
+      if (!trystero) {
+        roomStatusText.textContent = 'Voice/room module failed to load.';
         return;
       }
 
-      const brokerUrl = 'wss://broker.emqx.io:8084/mqtt';
-      const client = window.mqtt.connect(brokerUrl, {
-        clientId: 'lwj_' + myId + '_' + Math.floor(Math.random() * 999),
-        clean: true,
-        connectTimeout: 8000,
-        reconnectPeriod: 3000
-      });
-      mp.client = client;
+      let room;
+      try {
+        room = trystero.joinRoom({ appId }, roomId);
+      } catch (e) {
+        roomStatusText.textContent = 'Room error: ' + (e && e.message ? e.message : e);
+        return;
+      }
+      mp.room = room;
+      mp.connected = true;
+      roomStatusEl.classList.add('online');
+      roomStatusText.textContent = isGlobal
+        ? 'Global Room Connected — All Players'
+        : `Room ${cleanCode} Connected`;
+      lbRoomCode.textContent = isGlobal ? 'GLOBAL ROOM' : `ROOM ${cleanCode}`;
+      updatePeerCountUI();
 
-      const baseTopic = `lightwars-jungle-v1/${cleanCode}`;
+      const [sendState, getState] = room.makeAction('state');
+      const [sendShoot, getShoot] = room.makeAction('shoot');
+      const [sendHit, getHit] = room.makeAction('hit');
+      mp.sendState = sendState;
+      mp.sendShoot = sendShoot;
+      mp.sendHit = sendHit;
 
-      client.on('connect', () => {
-        if (mp.client !== client) return;
-        mp.connected = true;
-        roomStatusEl.classList.add('online');
-        roomStatusText.textContent = `Room ${cleanCode} Connected`;
-        lbRoomCode.textContent = `ROOM ${cleanCode}`;
-        client.subscribe(`${baseTopic}/#`, { qos: 0 });
-        publishPlayerState(true);
-      });
-
-      client.on('message', (topic, payload) => {
+      getState((msg, peerId) => {
         try {
-          const msg = JSON.parse(payload.toString());
           if (!msg || msg.id === myId || msg.fromId === myId) return;
-
-          if (topic.endsWith('/state')) {
-            handleRemoteState(msg);
-          } else if (topic.endsWith('/shoot')) {
-            handleRemoteShoot(msg);
-          } else if (topic.endsWith('/hit')) {
-            handleRemoteHit(msg);
-          }
+          mp.peerToPlayer[peerId] = msg.id;
+          handleRemoteState(msg);
+        } catch (_) {}
+      });
+      getShoot((msg, peerId) => {
+        try {
+          if (!msg || msg.fromId === myId) return;
+          handleRemoteShoot(msg);
+        } catch (_) {}
+      });
+      getHit((msg, peerId) => {
+        try {
+          if (!msg || msg.fromId === myId) return;
+          handleRemoteHit(msg);
         } catch (_) {}
       });
 
-      client.on('error', () => {
-        roomStatusEl.classList.remove('online');
-        roomStatusText.textContent = 'Network error — Retrying...';
+      room.onPeerJoin((peerId) => {
+        publishPlayerState(true);
+        if (localVoiceStream) { try { room.addStream(localVoiceStream, peerId); } catch (_) {} }
+        updatePeerCountUI();
       });
+      room.onPeerLeave((peerId) => {
+        const pid = mp.peerToPlayer[peerId];
+        if (pid) { removeRemotePlayer(pid); delete mp.peerToPlayer[peerId]; }
+        removeRemoteAudio(peerId);
+        updatePeerCountUI();
+      });
+      room.onPeerStream((stream, peerId) => { addRemoteAudio(peerId, stream); });
+
+      if (localVoiceStream) { try { room.addStream(localVoiceStream); } catch (_) {} }
+
+      publishPlayerState(true);
+    }
+
+    function removeRemotePlayer(id) {
+      const p = remotePlayers.get(id);
+      if (!p) return;
+      scene.remove(p.group);
+      p.tagEl.remove();
+      remotePlayers.delete(id);
     }
 
     function publishMsg(subtopic, data) {
-      if (!mp.client || !mp.connected || !mp.roomCode) return;
-      mp.client.publish(
-        `lightwars-jungle-v1/${mp.roomCode}/${subtopic}`,
-        JSON.stringify(data),
-        { qos: 0, retain: false }
-      );
+      if (!mp.room || !mp.connected) return;
+      if (subtopic === 'state' && mp.sendState) mp.sendState(data);
+      else if (subtopic === 'shoot' && mp.sendShoot) mp.sendShoot(data);
+      else if (subtopic === 'hit' && mp.sendHit) mp.sendHit(data);
     }
 
     function publishPlayerState(force = false) {
@@ -1619,6 +3105,7 @@
       const start = new THREE.Vector3(msg.ox, msg.oy, msg.oz);
       const end = start.clone().addScaledVector(new THREE.Vector3(msg.dx, msg.dy, msg.dz), 14);
       spawnLaserBolt(start, end, msg.color || '#ff2ea6');
+      sound.playRemoteShot();
     }
 
     function handleRemoteHit(msg) {
@@ -1704,6 +3191,9 @@
     const sharedRoom = urlParams.get('room');
     if (sharedRoom) {
       connectToRoom(sharedRoom);
+    } else {
+      // Default: join the Global Room so every player meets there
+      connectToRoom(GLOBAL_ROOM_CODE);
     }
 
     // =========================================================================
@@ -1818,6 +3308,7 @@
       hasGyro: false, gyroBound: false,
       dragging: false, lastX: 0, lastY: 0, dragDist: 0, pointerLocked: false,
       joyActive: false, joyId: null, joyX: 0, joyY: 0,
+      stepTimer: 0.3,
       keys: { w: false, s: false, a: false, d: false, shift: false, up: false, down: false, left: false, right: false }
     };
 
@@ -1941,11 +3432,11 @@
     }
 
     function applyJungleAtmosphere() {
-      scene.background = new THREE.Color(0x0d2b1b);
-      scene.fog = new THREE.FogExp2(0x0f311e, 0.042);
+      scene.background = new THREE.Color(0x8fbda0);
+      scene.fog = new THREE.FogExp2(0x9bc4a8, 0.016);
       jungleWorldGroup.visible = true;
       junglePerimeterGroup.visible = true;
-      renderer.setClearColor(0x0d2b1b, 1);
+      renderer.setClearColor(0x8fbda0, 1);
     }
 
     async function startArenaMode() {
@@ -2286,7 +3777,7 @@
           state.comboTimer = 4.0;
           if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
-          sound.playHitMarker(true);
+          sound.playTargetHit(isHead);
           crosshair.classList.add('hit');
           setTimeout(() => crosshair.classList.remove('hit'), 160);
           spawnExplosion(targetPoint, targetPoint);
@@ -2324,7 +3815,7 @@
           const pts = 250;
           state.kills += 1;
           state.score += pts;
-          sound.playHitMarker(true);
+          sound.playTargetHit(false);
           crosshair.classList.add('hit');
           setTimeout(() => crosshair.classList.remove('hit'), 160);
           spawnFloatingScore(rayOrigin.clone().addScaledVector(rayDir, 2.5), `+${pts} REAL-CAM TAG!`, true);
@@ -2376,7 +3867,7 @@
       drone.pulseMat.dispose();
       drones.splice(idx, 1);
 
-      sound.playHitMarker(false);
+      sound.playTargetHit(false);
       sound.playExplosion();
       crosshair.classList.add('hit');
       setTimeout(() => crosshair.classList.remove('hit'), 150);
@@ -2428,7 +3919,7 @@
       return Boolean(target.closest('button, input, .overlay-screen, #joystick-zone'));
     }
 
-    [btnCreateRoom, btnJoinRoom, btnCopyLink, muteBtn, exitBtn, btnStartAR, btnStartVR, btnStartArena, btnPlayAgain, btnMainMenu].forEach((btn) => {
+    [btnCreateRoom, btnGlobalRoom, btnJoinRoom, btnCopyLink, btnVoiceToggle, voiceBtn, muteBtn, exitBtn, btnStartAR, btnStartVR, btnStartArena, btnPlayAgain, btnMainMenu].forEach((btn) => {
       btn.addEventListener('beforexrselect', (e) => e.preventDefault());
       btn.addEventListener('pointerdown', (e) => e.stopPropagation());
       btn.addEventListener('pointerup', (e) => e.stopPropagation());
@@ -2436,21 +3927,51 @@
 
     btnCreateRoom.addEventListener('click', () => {
       sound.unlock();
-      connectToRoom(genRoomCode());
+      const code = genRoomCode();
+      connectToRoom(code);
+      inputRoom.value = code;
+      roomStatusText.textContent = `Custom Room ${code} created — Share it!`;
     });
+    btnGlobalRoom.addEventListener('click', () => {
+      sound.unlock();
+      inputRoom.value = '';
+      connectToRoom(GLOBAL_ROOM_CODE);
+    });
+    btnVoiceToggle.addEventListener('click', () => { sound.unlock(); toggleVoice(); });
+    voiceBtn.addEventListener('click', () => { sound.unlock(); toggleVoice(); });
     btnJoinRoom.addEventListener('click', () => {
       sound.unlock();
-      connectToRoom(inputRoom.value || genRoomCode());
+      const code = inputRoom.value.trim();
+      if (!code) {
+        roomStatusText.textContent = 'Enter a room code to join, or play Global Room';
+        return;
+      }
+      connectToRoom(code);
+    });
+    inputRoom.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btnJoinRoom.click();
     });
     btnCopyLink.addEventListener('click', async () => {
-      const code = inputRoom.value.trim().toUpperCase() || mp.roomCode || genRoomCode();
-      if (!mp.roomCode) connectToRoom(code);
+      sound.unlock();
+      let code = inputRoom.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || mp.roomCode || genRoomCode();
+      if (!mp.roomCode || mp.roomCode !== code) connectToRoom(code);
       const url = `${window.location.origin}${window.location.pathname}?room=${code}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        roomStatusText.textContent = `Invite Link Copied! (${code})`;
-      } catch (_) {
-        roomStatusText.textContent = `Share Code: ${code}`;
+      let shared = false;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'LIGHT WARS JUNGLE', text: `Join my room ${code}!`, url });
+          shared = true;
+        } catch (_) {}
+      }
+      if (!shared) {
+        try {
+          await navigator.clipboard.writeText(url);
+          roomStatusText.textContent = `Invite Link Copied! (${code})`;
+        } catch (_) {
+          roomStatusText.textContent = `Share Code: ${code} — Link: ${url}`;
+        }
+      } else {
+        roomStatusText.textContent = `Invite Link Shared! (${code})`;
       }
     });
 
@@ -2577,6 +4098,7 @@
       sound.unlock();
       const next = !sound.muted;
       sound.setMuted(next);
+      setRemoteAudioMuted(next);
       muteBtn.textContent = next ? '🔇' : '🔊';
       muteBtn.classList.toggle('muted', next);
     });
@@ -2648,16 +4170,21 @@
         arenaLook.pos.addScaledVector(tmpVecA, nf * spd * dt);
         arenaLook.pos.addScaledVector(tmpVecB, nr * spd * dt);
 
-        const rDist = Math.hypot(arenaLook.pos.x, arenaLook.pos.z);
-        if (rDist > 9.2) {
-          arenaLook.pos.x *= 9.2 / rDist;
-          arenaLook.pos.z *= 9.2 / rDist;
+        // No play-area limit: the jungle is endless (only buildings block you)
+        resolveArenaColliders(arenaLook.pos);
+
+        // Footsteps: different sound on road vs jungle ground
+        arenaLook.stepTimer -= dt;
+        if (arenaLook.stepTimer <= 0) {
+          sound.playFootstep(isOnRoad(arenaLook.pos.x, arenaLook.pos.z));
+          arenaLook.stepTimer = (arenaLook.keys.shift ? 0.26 : 0.42);
         }
 
         arenaLook.walkPhase += dt * (arenaLook.keys.shift ? 13 : 9.5);
         arenaLook.walkIntensity = Math.min(1, arenaLook.walkIntensity + dt * 8);
       } else {
         arenaLook.walkIntensity = Math.max(0, arenaLook.walkIntensity - dt * 7);
+        arenaLook.stepTimer = 0.3;
       }
 
       const bobY = Math.sin(arenaLook.walkPhase * 2) * 0.042 * arenaLook.walkIntensity;
@@ -2755,6 +4282,37 @@
       } else {
         muzzleFlashMesh.material.opacity = 0;
         muzzleLight.intensity = 0;
+      }
+    }
+
+    // Push the player out of buildings and towers (simple rotated-box collision)
+    function resolveArenaColliders(pos) {
+      const PR = 0.42;
+      for (let i = 0; i < arenaColliders.length; i++) {
+        const c = arenaColliders[i];
+        const dx = pos.x - c.x;
+        const dz = pos.z - c.z;
+        const cs = Math.cos(-c.rot), sn = Math.sin(-c.rot);
+        let lx = dx * cs - dz * sn;
+        let lz = dx * sn + dz * cs;
+        const cx = Math.max(-c.hw, Math.min(c.hw, lx));
+        const cz = Math.max(-c.hd, Math.min(c.hd, lz));
+        let ox = lx - cx, oz = lz - cz;
+        const d2 = ox * ox + oz * oz;
+        if (d2 > PR * PR) continue;
+        if (d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          lx = cx + (ox / d) * PR;
+          lz = cz + (oz / d) * PR;
+        } else {
+          const px = c.hw - Math.abs(lx);
+          const pz = c.hd - Math.abs(lz);
+          if (px < pz) lx = (lx < 0 ? -1 : 1) * (c.hw + PR);
+          else lz = (lz < 0 ? -1 : 1) * (c.hd + PR);
+        }
+        const wc = Math.cos(c.rot), ws = Math.sin(c.rot);
+        pos.x = c.x + lx * wc - lz * ws;
+        pos.z = c.z + lx * ws + lz * wc;
       }
     }
 
@@ -2867,6 +4425,23 @@
       }
     }
 
+    // Keep sky, ground, sun shadows and the endless forest centered on the player
+    function updateEndlessWorld() {
+      if (!jungleWorldGroup.visible) return;
+      const px = camera.position.x;
+      const pz = camera.position.z;
+      if (skyMeshRef) skyMeshRef.position.set(px, 0, pz);
+      if (floorMeshRef) {
+        const TILE = 20;
+        floorMeshRef.position.x = Math.round(px / TILE) * TILE;
+        floorMeshRef.position.z = Math.round(pz / TILE) * TILE;
+      }
+      sunLight.position.set(px + 14, 22, pz + 10);
+      sunLight.target.position.set(px, 0, pz);
+      sunLight.target.updateMatrixWorld();
+      if (farForestSystem && farForestSystem.rebuild) farForestSystem.rebuild(px, pz);
+    }
+
     renderer.setAnimationLoop((now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
@@ -2885,6 +4460,17 @@
         blasterAnchor.visible = true;
       }
 
+      updateEndlessWorld();
+      // Drift dust motes upward
+      const dustPts = window.__dustPoints;
+      if (dustPts) {
+        const arr = dustPts.geometry.attributes.position.array;
+        for (let i = 1; i < arr.length; i += 3) {
+          arr[i] += dt * 0.07;
+          if (arr[i] > 5.6) arr[i] = -1.2;
+        }
+        dustPts.geometry.attributes.position.needsUpdate = true;
+      }
       updateBlaster(dt, elapsedSec);
 
       if (state.playing && !state.gameOver) {
